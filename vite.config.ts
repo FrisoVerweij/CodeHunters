@@ -1,3 +1,5 @@
+/// <reference types="vitest/config" />
+
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 import path from "path";
@@ -20,5 +22,11 @@ export default defineConfig({
       "^/api/.*$": "http://localhost:8080/",
     },
     fs: { allow: ["../.."] },
+  },
+  test: {
+    environment: "jsdom",
+    include: ["../tests/**/*.test.ts"],
+    coverage: { reporter: "text" },
+    cache: false
   },
 });
