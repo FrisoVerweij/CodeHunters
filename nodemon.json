@@ -1,0 +1,5 @@
+{
+  "watch": ["src/api"],
+  "ext": "ts",
+  "exec": "node esbuild-config.mjs && node ./dist/api/start.cjs"
+}
