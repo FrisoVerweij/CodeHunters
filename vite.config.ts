@@ -20,6 +20,10 @@ export default defineConfig({
     proxy: {
       "^/$": { target: "http://localhost:5173", rewrite: () => "/pages/home.html" },
       "^/api/.*$": "http://localhost:8080/",
+      "/socket.io": {
+        target: "http://localhost:8080",
+        ws: true,
+      },
     },
     fs: { allow: ["../.."] },
   },
@@ -27,6 +31,6 @@ export default defineConfig({
     environment: "jsdom",
     include: ["../tests/**/*.test.ts"],
     coverage: { reporter: "text" },
-    cache: false
+    cache: false,
   },
 });
