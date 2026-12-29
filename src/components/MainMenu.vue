@@ -3,7 +3,11 @@ import StandardButton from "./StandardButton.vue";
 import TextInputField from "./TextInputField.vue";
 import { ref, computed, watch } from "vue";
 import { useGameStateStore } from "../stores/game-state-store.ts";
-import { PlayerSessionController } from "../player-session-controller.ts";
+import {
+  ControllerError,
+  ControllerErrorCode,
+  PlayerSessionController,
+} from "../player-session-controller.ts";
 import { GamePhase } from "../game-session.ts";
 
 const props = defineProps<{ onGameStarted: (controller: PlayerSessionController) => void }>();
@@ -39,17 +43,20 @@ async function onPlayClicked() {
 async function onRegister() {
   // Push name to server, check if player already exists.
   // If successful, player is added to client and cookie is placed
+  const name = nickNameFieldValue.value.trim();
+
   try {
-    playerSessionController.value = await PlayerSessionController.registerAndConnect(
-      nickNameFieldValue.value.trim(),
-    );
-  } catch {
-    alert(`A player with the name ${nickNameFieldValue.value} has already joined.`);
+    playerSessionController.value = await PlayerSessionController.registerAndConnect(name);
+  } catch (error) {
+    if (error instanceof ControllerError) {
+      if (error.code == ControllerErrorCode.PlayerNameAlreadyTaken)
+        alert(`A player with the name ${name} has already joined.`);
+    }
   }
 }
 
 async function onUnregister() {
-  await playerSessionController.value?.unregisterAndClose();
+  await playerSessionController.value?.unregisterAndDisconnect();
   playerSessionController.value = null;
   showEntry.value = true;
 }
@@ -96,9 +103,10 @@ async function onUnregister() {
       <StandardButton :on-click="onUnregister">Leave game</StandardButton>
     </template>
 
-    <div v-else-if="gameStore.gameState.phase != GamePhase.SignUp">
+    <template v-else-if="gameStore.gameState.phase != GamePhase.SignUp">
       Unfortunately, the game has already started and you can no longer join the game.
-    </div>
+      <StandardButton :on-click="() => (showEntry = true)">Go back</StandardButton>
+    </template>
 
     <template v-else>
       You are joining

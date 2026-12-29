@@ -1,9 +1,9 @@
 import express, { type Express } from "express";
 import cookieParser from "cookie-parser";
 import path from "path";
-import { type GameConfig, GameSession } from "../game-session.ts";
+import { type GameConfig, GamePhase, GameSession } from "../game-session.ts";
 
-export function createServer(): Express {
+export function createExpressServer(): Express {
   const app = express();
   app.use(express.json());
   app.use(cookieParser());
@@ -47,6 +47,11 @@ export function createServer(): Express {
       return;
     }
 
+    if (session.getGameState().phase != GamePhase.SignUp) {
+      response.status(403).send("Cannot register, game has already started");
+      return;
+    }
+
     // If requesting device already has a player associated, unregister that player.
     const playerNameInCookie = request.cookies.playerName as string | undefined;
     if (playerNameInCookie != undefined) session.unregisterPlayer(playerNameInCookie);
@@ -59,8 +64,12 @@ export function createServer(): Express {
       return;
     }
 
-    const twoHours = 1000 * 60 * 60 * 2;
-    response.cookie("playerName", playerName, { maxAge: twoHours, httpOnly: true, sameSite: true });
+    const fourHours = 1000 * 60 * 60 * 4;
+    response.cookie("playerName", playerName, {
+      maxAge: fourHours,
+      httpOnly: true,
+      sameSite: true,
+    });
     response.sendStatus(200);
   });
 

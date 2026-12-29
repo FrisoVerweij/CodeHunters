@@ -16,7 +16,7 @@ export type GameConfig = {
 };
 
 export class GameSession {
-  static shared: GameSession | null = null;
+  private static shared: GameSession | null = null;
 
   private readonly name: string;
 
@@ -32,8 +32,12 @@ export class GameSession {
   }
 
   static create(config: GameConfig) {
-    if (this.shared != undefined) throw new Error("Game client has already been created.");
+    if (this.shared != null) throw new Error("Game client has already been created.");
     this.shared = new GameSession(config);
+  }
+
+  static dispose() {
+    GameSession.shared = null;
   }
 
   getGameState(): GameState {

@@ -13,12 +13,14 @@
     "vue": "^3.5.48"
   },
   "devDependencies": {
+    "@pinia/testing": "^2.0.3",
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
     "@types/supertest": "^7.2.1",
     "@vitejs/plugin-vue": "^6.1.2",
     "@vitest/coverage-v8": "^5.1.2",
+    "@vue/test-utils": "^2.6.0",
     "@vue/tsconfig": "^0.9.1",
     "cookie-parser": "^1.4.7",
     "esbuild": "^0.28.2",

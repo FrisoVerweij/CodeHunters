@@ -14,8 +14,8 @@ function onGameStarted(controller: PlayerSessionController) {
   <div class="game-container">
     <MainMenu v-if="playerSessionController == null" :on-game-started="onGameStarted" />
 
-    <template v-else
-      >The game is currently playing.<br />
+    <template v-else>
+      The game is currently playing.<br />
       Your nickname is {{ playerSessionController.playerData.name }}!
     </template>
   </div>
