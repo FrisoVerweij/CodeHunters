@@ -1,28 +1,35 @@
-import { describe, it, expect, vi, beforeEach, afterEach, MockInstance } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { createExpressServer } from "../../src/api/express-server.ts";
+import { createSocketServer } from "../../src/api/socket-server.ts";
+import http from "http";
+
+vi.mock("../../src/api/express-server.ts", { spy: true });
+vi.mock("../../src/api/socket-server.ts", { spy: true });
+vi.mock("http", { spy: true });
 
 describe("The start server script", () => {
-  let serverListenSpy: MockInstance;
-  let createServerSpy: MockInstance;
+  let server: http.Server;
 
   beforeEach(async () => {
     vi.resetModules();
-
-    serverListenSpy = vi.fn();
-    createServerSpy = vi.fn(() => ({ listen: serverListenSpy }));
-    vi.doMock("../../src/api/server.ts", () => ({ createServer: createServerSpy }));
-
-    await import("../../src/api/start");
+    const { httpServer } = await import("../../src/api/start");
+    server = httpServer;
   });
 
-  afterEach(() => {
-    vi.resetAllMocks();
+  afterEach(async () => {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+    vi.restoreAllMocks();
   });
 
   it("calls the createServer function", () => {
-    expect(createServerSpy).toHaveBeenCalledOnce();
+    expect(createExpressServer).toHaveBeenCalledOnce();
   });
 
-  it("listens to the server on port 8080", () => {
-    expect(serverListenSpy).toHaveBeenCalledExactlyOnceWith(8080);
+  it("creates an http server with the express server", () => {
+    expect(http.createServer).toHaveBeenCalledOnce();
+  });
+
+  it("creates a socket server with the http server", () => {
+    expect(createSocketServer).toHaveBeenCalledOnce();
   });
 });
